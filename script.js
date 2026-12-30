@@ -1,56 +1,64 @@
-const audio = document.getElementById('audio');
-const playPauseBtn = document.getElementById('play-pause');
-const songTitle = document.getElementById('song-title');
-const artist = document.getElementById('artist');
-
-let isPlaying = false;
+const audio = document.getElementById("audio");
+const playPauseBtn = document.getElementById("play-pause");
+const songTitle = document.getElementById("song-title");
+const artist = document.getElementById("artist");
 
 const songs = [
-    {title: 'Song 1', artist: 'Artist 1', src: 'song1.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song2.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song3.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song4.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song4.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song5.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song6.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song7.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song8.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song9.m4a'},
-    {title: 'Song 1', artist: 'Artist 1', src: 'song10.m4a'},
-    
-    // Add more songs as needed
+  { title: "Track 1", artist: "Local audio", src: "song1.m4a" },
+  { title: "Track 2", artist: "Local audio", src: "song2.m4a" },
+  { title: "Track 3", artist: "Local audio", src: "song3.m4a" }
 ];
 
 let currentSongIndex = 0;
 
-function loadSong(song) {
-    audio.src = song.src;
-    songTitle.textContent = song.title;
-    artist.textContent = song.artist;
+function loadSong(index) {
+  const song = songs[index];
+  audio.src = song.src;
+  songTitle.textContent = song.title;
+  artist.textContent = song.artist;
 }
 
-function playPause() {
-    if (isPlaying) {
-        audio.pause();
-        playPauseBtn.innerHTML = '&#9654;';
-    } else {
-        audio.play();
-        playPauseBtn.innerHTML = '&#10074;&#10074;';
+async function playPause() {
+  if (audio.paused) {
+    try {
+      await audio.play();
+    } catch (error) {
+      console.error("Audio playback could not start:", error);
+      playPauseBtn.textContent = "Play";
     }
-    isPlaying = !isPlaying;
+  } else {
+    audio.pause();
+  }
+}
+
+function updatePlayButton() {
+  const playing = !audio.paused;
+  playPauseBtn.textContent = playing ? "Ⅱ" : "▶";
+  playPauseBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+}
+
+function selectSong(index, shouldPlay = true) {
+  currentSongIndex = (index + songs.length) % songs.length;
+  loadSong(currentSongIndex);
+  if (shouldPlay) {
+    audio.play().catch(error => {
+      console.error("Audio playback could not start:", error);
+      updatePlayButton();
+    });
+  }
 }
 
 function prevSong() {
-    currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
-    loadSong(songs[currentSongIndex]);
-    if (isPlaying) audio.play();
+  selectSong(currentSongIndex - 1);
 }
 
 function nextSong() {
-    currentSongIndex = (currentSongIndex + 1) % songs.length;
-    loadSong(songs[currentSongIndex]);
-    if (isPlaying) audio.play();
+  selectSong(currentSongIndex + 1);
 }
 
-// Load the first song
-loadSong(songs[currentSongIndex]);
+audio.addEventListener("play", updatePlayButton);
+audio.addEventListener("pause", updatePlayButton);
+audio.addEventListener("ended", nextSong);
+
+loadSong(currentSongIndex);
+updatePlayButton();
